@@ -1,6 +1,6 @@
 # Requirements: lending-desk
 
-A JSON API for a small library, behind a reverse proxy that ends TLS. Members borrow books with their card and PIN. Staff add books.
+A JSON API for a small library, behind a reverse proxy that ends TLS. Members borrow books with their card and PIN. Staff add books. The office gives the service a file with the people, which has a salted hash of each PIN. This first version keeps books and loans in memory.
 
 ## Functional requirements
 

@@ -22,4 +22,4 @@
 
 | Path | Reason |
 |---|---|
-| src/main.js | It only connects the API to a port; the smoke test after a deploy calls it |
+| src/main.js | It only reads the settings and connects the parts to a port; the smoke test after a deploy signs in and lists the books |
