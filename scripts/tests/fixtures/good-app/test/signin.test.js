@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MINUTE, startApp } from "./helpers.js";
 
-const signIn = (api, pin) => api.handle({ method: "POST", path: "/sessions", body: { card: "card-ada", pin } }).status;
+const signIn = (api, pin, card = "card-ada") => api.handle({ method: "POST", path: "/sessions", body: { card, pin } }).status;
 
 test("SEC-004: five wrong PINs block a card for 15 minutes", () => {
   const { api, clock } = startApp();
   for (let time = 1; time <= 5; time += 1) assert.equal(signIn(api, "wrong"), 401);
-  assert.equal(signIn(api, "pin-of-ada"), 429);
+  for (const pin of ["pin-of-ada", "wrong"]) assert.equal(signIn(api, pin), 429);
+  assert.equal(signIn(api, "pin-of-ben", "card-ben"), 201);
   clock.now += 15 * MINUTE - 1;
   assert.equal(signIn(api, "pin-of-ada"), 429);
   clock.now += 1;

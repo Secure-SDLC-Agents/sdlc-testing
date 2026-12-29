@@ -14,11 +14,13 @@ It reads JUnit XML or the JSON report of Vitest and Jest, and LCOV. Write them t
 
 | Tool | Command |
 |---|---|
-| `node:test` | `mkdir -p .sdlc/testing && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.sdlc/testing/junit.xml --test-reporter=lcov --test-reporter-destination=.sdlc/testing/lcov.info` |
+| `node:test` | `mkdir -p .sdlc/testing && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.sdlc/testing/junit.xml --test-reporter=lcov --test-reporter-destination=.sdlc/testing/lcov.info 'test/**/*.test.js'` |
 | Vitest | `vitest run --reporter=default --reporter=junit --outputFile.junit=.sdlc/testing/junit.xml --coverage --coverage.reporter=lcov --coverage.reportsDirectory=.sdlc/testing` (needs `@vitest/coverage-v8` in the version of Vitest) |
 | Jest | `jest --json --outputFile=.sdlc/testing/jest.json --coverage --coverageReporters=lcov --coverageDirectory=.sdlc/testing` |
 
 Put the command into the package file as `test:report`, and keep `test` for the fast daily run.
+
+Give `node --test` a pattern for the test files. Without one it also runs helpers in `test/` and reports each as a passed test.
 
 **Files that no test loads** are missing from most coverage reports. `testing-check` lists them. Load the file in a test, or put it under "Not measured" in the strategy with a reason. The file that only starts the server is a typical one: keep it to a few lines. Files that hold only types are another: `src/*types.ts`.
 

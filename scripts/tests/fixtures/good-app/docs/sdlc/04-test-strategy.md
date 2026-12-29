@@ -10,7 +10,7 @@
 | Level | What it proves | Tool | Where it runs |
 |---|---|---|---|
 | Unit | Rules of loans, fees and sign-in | `node:test` | Every pull request |
-| API | Sessions, roles, input and answers of each route, without a network | `node:test` | Every pull request |
+| API | Sessions, roles, input and answers of each route, and reading a request, without a network | `node:test` | Every pull request |
 
 ## Other checks
 

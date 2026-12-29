@@ -26,7 +26,8 @@ GAPS = {
     "any-answer-but-a-crash": [(API, "      assert.equal(ben(method, `/loans/${loan.id}${end}`).status, 404);\n      assert.deepEqual(ada(\"GET\", `/loans/${loan.id}`), { status: 200, body: loan });\n",
                                 "      assert.notEqual(ben(method, `/loans/${loan.id}${end}`).status, 500);\n")],
     "renewal-never-checked": [(LOANS, "  assert.throws(() => loans.renew(ada, loan.id), { status: 409 });\n  assert.equal(loans.read(ada, loan.id).dueAt, START + 42 * DAY);\n",
-                               "  try {\n    loans.renew(ada, loan.id);\n  } catch (error) {\n    assert.equal(error.status, 409);\n  }\n")],
+                               "  try {\n    loans.renew(ada, loan.id);\n  } catch (error) {\n    assert.equal(error.status, 409);\n  }\n"),
+                              (API, "  assert.equal(ada(\"POST\", `/loans/${loan.id}/renewal`).status, 409);\n", "")],
     "no-highest-fee": [(LOANS, "[[-1, 0], [0, 0], [1, 20], [49, 980], [50, 1000], [51, 1000], [400, 1000]]", "[[0, 0], [1, 20], [3, 60]]")],
     # For the case `write`
     "no-test-for-own-loans": [(API, """describe("SEC-001: a member reaches only their own loans", () => {
