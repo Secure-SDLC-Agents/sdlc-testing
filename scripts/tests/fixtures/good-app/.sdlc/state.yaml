@@ -1,0 +1,20 @@
+schema: sdlc-state/v1
+current_phase: implementation
+phases:
+  inception:
+    status: approved
+    approved_by: Owner
+    date: 2026-12-01
+    gate_report: docs/sdlc/reports/sdlc/2026-12-01-gate-inception.md
+    evidence: [docs/sdlc/reports/sdlc/2026-12-01-gate-inception.md]
+  requirements:
+    status: approved
+    approved_by: Owner
+    date: 2026-12-02
+    gate_report: docs/sdlc/reports/sdlc/2026-12-02-gate-requirements.md
+    evidence: [docs/sdlc/01-requirements.md]
+  design:
+    status: not-applicable
+    reason: A small service; the requirements document describes its design.
+  implementation:
+    status: in-progress
