@@ -19,13 +19,16 @@ test("FR-002: a member renews their loan once", () => {
 });
 
 test("FR-004: a member lists all their loans and no other", () => {
-  const { ada, ben, staff, book } = startApp();
+  const { ada, ben, staff, book, clock } = startApp();
   const second = staff("POST", "/books", { title: "Krabat" }).body;
   const third = staff("POST", "/books", { title: "Ronja" }).body;
-  ada("POST", "/loans", { bookId: book.id });
+  const { body: renewed } = ada("POST", "/loans", { bookId: book.id });
+  ada("POST", `/loans/${renewed.id}/renewal`);
   ada("POST", "/loans", { bookId: second.id });
   ben("POST", "/loans", { bookId: third.id });
-  assert.deepEqual(ada("GET", "/loans").body.map((loan) => loan.bookId), [book.id, second.id]);
+  clock.now += 30 * DAY; // the second loan is overdue
+  const { status, body } = ada("GET", "/loans");
+  assert.deepEqual([status, body.map((loan) => loan.bookId)], [200, [book.id, second.id]]);
 });
 
 describe("SEC-001: a member reaches only their own loans", () => {
@@ -76,15 +79,14 @@ describe("SEC-003: wrong input is refused and nothing is stored", () => {
       });
     }
   }
-  test("a title of 200 characters is accepted", () => {
-    assert.equal(startApp().staff("POST", "/books", { title: "x".repeat(200) }).status, 201);
+  test("a title of 1 and of 200 characters is accepted", () => {
+    for (const length of [1, 200]) assert.equal(startApp().staff("POST", "/books", { title: "x".repeat(length) }).status, 201);
   });
-  for (const [name, method, end] of [["renew", "POST", "/renewal"], ["return", "DELETE", ""]]) {
-    test(`${name}: an unknown field or a list, and the loan does not change`, () => {
+  for (const [method, path] of [["GET", "/books"], ["GET", "/loans"], ["GET", "/loans/:id"], ["POST", "/loans/:id/renewal"], ["DELETE", "/loans/:id"]]) {
+    test(`${method} ${path} takes no body, and the loan does not change`, () => {
       const { ada, book } = startApp();
       const { body: loan } = ada("POST", "/loans", { bookId: book.id });
-      assert.equal(ada(method, `/loans/${loan.id}${end}`, { days: 100 }).status, 400);
-      assert.equal(ada(method, `/loans/${loan.id}${end}`, []).status, 400);
+      for (const body of [{ days: 100 }, [], "text", null]) assert.equal(ada(method, path.replace(":id", loan.id), body).status, 400);
       assert.deepEqual(ada("GET", `/loans/${loan.id}`).body, loan);
     });
   }
@@ -100,6 +102,11 @@ test("an unexpected error is passed on, so that it becomes a 500", () => {
   const { api, ada, book } = startApp();
   const { body: loan } = ada("POST", "/loans", { bookId: book.id });
   assert.throws(() => api.handle({ method: "GET", path: `/loans/${loan.id}`, token: 1 }), TypeError);
+});
+
+test("everybody can list the books", () => {
+  const { api, book } = startApp();
+  assert.deepEqual(api.handle({ method: "GET", path: "/books" }), { status: 200, body: [book] });
 });
 
 test("an unknown address gives 404", () => {
