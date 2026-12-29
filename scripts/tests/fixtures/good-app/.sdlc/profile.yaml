@@ -1,0 +1,22 @@
+schema: sdlc-profile/v1
+app:
+  name: lending-desk
+  description: Members of a library borrow books and staff look after the shelf
+  type: [api]
+repository:
+  visibility: private
+stack:
+  language: javascript
+hosting:
+  cloud: aws
+  runtime: ec2-docker-compose
+  environments: [prod]
+exposure: internet
+data:
+  classification: confidential
+  pii: true
+  payments: false
+  health: false
+ai:
+  uses_llm: false
+assurance_level: standard

@@ -1,0 +1,10 @@
+{
+  "name": "lending-desk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test",
+    "test:report": "mkdir -p .sdlc/testing && node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.sdlc/testing/junit.xml --test-reporter=lcov --test-reporter-destination=.sdlc/testing/lcov.info"
+  }
+}
