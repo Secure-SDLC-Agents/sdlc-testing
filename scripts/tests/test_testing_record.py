@@ -21,6 +21,16 @@ class ReportTests(AppTest):
         self.assertEqual(self.stored()["requirements"], {
             "FR-001": {"passed": 0, "failed": 1, "skipped": 1}, "SEC-001": {"passed": 1, "failed": 1, "skipped": 1}})
 
+    def test_a_file_without_a_test_is_no_passed_test(self):
+        """`node --test` lists helpers like this. A name such as SEC-001.test.js must not prove SEC-001."""
+        self.write("test/SEC-001.helper.js", "export const a = 1;\n", age=100)
+        self.record(report="<testsuites><testcase name='test/SEC-001.test.js' classname='test' file='/app/test/SEC-001.test.js'/>"
+                           "<testcase name='test/SEC-001.helper.js' classname='test'/>"  # older versions of Node.js name no file
+                           "<testcase name='test/SEC-002.test.js' classname='test' file='/app/test/SEC-002.test.js'><failure/></testcase>"
+                           "<testcase name='SEC-003: refuses evil.js' classname='test' file='/app/test/a.test.js'/><testcase name='FR-001 other.js'/></testsuites>")
+        self.assertEqual(self.stored()["tests"], {"passed": 2, "failed": 1, "skipped": 0})
+        self.assertEqual({name: result["passed"] for name, result in self.stored()["requirements"].items()}, {"FR-001": 1, "SEC-002": 0, "SEC-003": 1})
+
     def test_the_json_report_of_vitest_and_jest(self):
         result = self.record(report=json.dumps(VITEST), name="vitest.json")
         self.assertEqual((result["tests"], result["failed_tests"]), ({"passed": 1, "failed": 1, "skipped": 2}, ["/app/test/b.test.ts"]))

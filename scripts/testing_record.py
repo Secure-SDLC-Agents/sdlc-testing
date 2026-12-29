@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
 import xml.etree.ElementTree as ElementTree
 import xml.parsers.expat as expat
@@ -34,17 +36,26 @@ class Test(NamedTuple):
     status: str  # passed, failed, skipped
 
 
-def _junit(node: ElementTree.Element, groups: Tuple[str, ...] = ()) -> Iterator[Test]:
+def _only_a_file(project: Path, case: ElementTree.Element) -> bool:
+    """`node --test` reports a file without any test, such as a helper, as a passed test with the path as its name."""
+    name, file = case.get("name") or "", case.get("file")
+    if not re.search(r"\.[cm]?[jt]sx?$", name):
+        return False
+    return file == name or file.endswith("/" + name) if file else os.path.isfile(project / name)
+
+
+def _junit(project: Path, node: ElementTree.Element, groups: Tuple[str, ...] = ()) -> Iterator[Test]:
     if len(groups) > MAX_DEPTH:
         raise files.FileProblem("the report has too many nested groups")
     for child in node:
         name = child.get("name") or ""
         if child.tag in ("testsuite", "testsuites"):
-            yield from _junit(child, groups + (name,))
+            yield from _junit(project, child, groups + (name,))
         elif child.tag == "testcase":
             parts = {part.tag for part in child}
             status = "failed" if parts & {"failure", "error"} else "skipped" if "skipped" in parts else "passed"
-            yield Test(" > ".join(part for part in (*groups, child.get("classname"), name) if part), status)
+            if status != "passed" or not _only_a_file(project, child):
+                yield Test(" > ".join(part for part in (*groups, child.get("classname"), name) if part), status)
 
 
 def _refuse_doctype(*_: Any) -> None:
@@ -79,7 +90,7 @@ def read_report(project: Path, path: str) -> List[Test]:
         root = _parse(text)
         if root.tag not in ("testsuites", "testsuite"):
             raise ValueError
-        return list(_junit(root, (root.get("name") or "",)))
+        return list(_junit(project, root, (root.get("name") or "",)))
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError, expat.ExpatError, ElementTree.ParseError):
         raise files.FileProblem(f"{path} is not a JUnit report and not a JSON report of Vitest or Jest") from None
 

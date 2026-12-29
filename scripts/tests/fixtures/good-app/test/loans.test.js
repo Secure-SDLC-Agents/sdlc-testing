@@ -7,9 +7,10 @@ const ada = { id: "ada" };
 const START = Date.UTC(2026, 11, 1);
 
 function withLoan() {
-  const loans = createLoans(() => START);
+  const clock = { now: START };
+  const loans = createLoans(() => clock.now);
   const book = loans.addBook("Momo");
-  return { loans, book, loan: loans.borrow(ada, book.id) };
+  return { clock, loans, book, loan: loans.borrow(ada, book.id) };
 }
 
 test("FR-001: a loan is due after 21 days", () => {
@@ -18,7 +19,7 @@ test("FR-001: a loan is due after 21 days", () => {
 
 test("FR-001: a book that is lent cannot be borrowed until it is back", () => {
   const { loans, book, loan } = withLoan();
-  assert.throws(() => loans.borrow({ id: "ben" }, book.id), { status: 409 });
+  for (const member of [{ id: "ben" }, ada]) assert.throws(() => loans.borrow(member, book.id), { status: 409 });
   loans.giveBack(ada, loan.id);
   assert.equal(loans.borrow({ id: "ben" }, book.id).memberId, "ben");
 });
@@ -28,10 +29,20 @@ test("FR-001: a book that does not exist cannot be borrowed", () => {
 });
 
 test("FR-002: a loan is renewed once, for 21 more days", () => {
-  const { loans, loan } = withLoan();
+  const { clock, loans, loan } = withLoan();
+  clock.now += 10 * DAY;
   assert.equal(loans.renew(ada, loan.id).dueAt, START + 42 * DAY);
   assert.throws(() => loans.renew(ada, loan.id), { status: 409 });
   assert.equal(loans.read(ada, loan.id).dueAt, START + 42 * DAY);
+});
+
+test("FR-002: a loan is renewed until it is due, and not later", () => {
+  const { clock, loans, loan } = withLoan();
+  clock.now = loan.dueAt + 1;
+  assert.throws(() => loans.renew(ada, loan.id), { status: 409 });
+  assert.equal(loans.read(ada, loan.id).dueAt, loan.dueAt);
+  clock.now = loan.dueAt;
+  assert.equal(loans.renew(ada, loan.id).dueAt, START + 42 * DAY);
 });
 
 describe("FR-003: the fee for a late return", () => {

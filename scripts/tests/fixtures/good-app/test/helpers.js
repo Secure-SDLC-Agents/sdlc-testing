@@ -15,8 +15,11 @@ export function startApp() {
 
   function person(id, role) {
     signIn.addPerson({ id, card: `card-${id}`, pin: `pin-of-${id}`, role });
-    const { body } = api.handle({ method: "POST", path: "/sessions", body: { card: `card-${id}`, pin: `pin-of-${id}` } });
-    return (method, path, content) => api.handle({ method, path, token: body.token, body: content });
+    let token;
+    return (method, path, content) => {
+      token ??= api.handle({ method: "POST", path: "/sessions", body: { card: `card-${id}`, pin: `pin-of-${id}` } }).body.token;
+      return api.handle({ method, path, token, body: content });
+    };
   }
 
   return { api, clock, book, ada: person("ada", "member"), ben: person("ben", "member"), staff: person("sam", "staff") };

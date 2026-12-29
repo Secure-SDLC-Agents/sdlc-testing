@@ -49,6 +49,7 @@ export function createLoans(now = Date.now) {
 
     renew(member, id) {
       const loan = own(member, id);
+      if (now() > loan.dueAt) throw new Refused(409, "an overdue loan cannot be renewed");
       if (loan.renewed) throw new Refused(409, "a loan can be renewed once");
       loan.dueAt += LOAN_DAYS * DAY;
       loan.renewed = true;
