@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-02
+
 ### Added
 - `/testing:strategy`, `/testing:gaps` and `/testing:write`.
 - `testing-record`: stores a test run from JUnit, Vitest or Jest reports and LCOV, for one state of the code.
@@ -11,3 +13,6 @@ All notable changes to this plugin are documented here. The format follows [Keep
 - `test-reviewer`: an agent that only reads, and judges whether a test would fail if its requirement were broken.
 - Guides for test design and for testing TypeScript and JavaScript.
 - Six eval cases.
+
+[Unreleased]: https://github.com/Secure-SDLC-Agents/sdlc-testing/compare/testing--v0.1.0...HEAD
+[0.1.0]: https://github.com/Secure-SDLC-Agents/sdlc-testing/releases/tag/testing--v0.1.0

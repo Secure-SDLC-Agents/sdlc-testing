@@ -26,6 +26,8 @@ Needs Claude Code 2.1.334 or later, Python 3.9 or later, and an app that is link
 claude plugin install testing@sdlc-hub --scope project
 ```
 
+`sdlc` 0.1.0 does not have TEST-010 and TEST-020 in its catalog yet, so its gate does not list them. Until a later version of `sdlc` does, run `testing-check` to see their result.
+
 ## Helpers
 
 Python scripts without dependencies. They print JSON.
